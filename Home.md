@@ -31,11 +31,21 @@ As you can see, it contains 4 arguments :
 
 
 ## Matchers
-Matchers are data structure which can match to an IBlockState. Here is a list of types in order of evaluation :
+Matchers are data structure which can match to an IBlockState. Here is a list of default types :
 - CollectionMatcher : If the matcher is an array, it will match the blockstate if any matcher it contains matches (logical OR).
 - StateMatcher : The most basic matcher. If the matcher is a valid block registry name, this matcher will return true if the blockState matches its block. It also supports setting metadata with `:meta`.
 - OreMatcher : If the matcher starts with `ore:`, an IBlockState will only match if its associated pickBlock has the oredict specified after `ore:`. Example : `ore:dustRedstone`.
 - RegExMatcher : Converts the IBlockState to its registryName, appends its meta as `:meta` and compares it to the provided regular expression.
+- TrueMatchers : if the matcher is simply the bool true, it will match any blockstate.
+
+## Conversion evaluation
+Whenever a block update occurs (NeighborNotifyEvent), the mod will try to find a liquid1 matching the block causing the block update (this doesn't have to be a fluid!). Do note that, at this point, ConversionMatchers have been separated in their constituent Matchers. It scans (with hasing) registered liquid1 matchers in the following order (intra-type order not specified) : 
+- StateMatcher
+- BlockMatcher
+- OreMatcher
+- RegExMatcher, CustomMatcher, TrueMatcher, in no particular order
+
+Whenever the mod finds a match, it gets the related Conversions, it iterates through `event.notifiedSides` to find a match for `dust`, then through all 6 orientations to find a match for `liquid2`. Whenever these three are matched, the mod changes the blockstate at the dust's blockPos for `result`
 
 ## Custom Matchers
 If you want to add custom matchers (loading them via JSON is not yet implemented), you'll have to implement IBlockStateMatcher
