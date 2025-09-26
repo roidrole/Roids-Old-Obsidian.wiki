@@ -58,7 +58,7 @@ That created ConversionDescription can be registered with ConversionSet.add()
 Keep in mind that the mod implements hashing for liquid1 when the matcher is any non-regex vanilla matcher. If liquid1 is a custom matcher, it will be fully evaluated every NeighborNotifyEvent, and everything that implies for performance.
 
 ## Even more control
-If custom matchers don't satisfy you, you can extend ConversionDescription and override `checkAndPerformConversion`. The only requirement is that your extended class has a non-null `liquid1`. Do note that you *can* have an always-matching liquid1 and do the handling in `checkAndPerformConversion`. If `checkAndPerformConversion` returns true, the mod will stop checking for other conversions.
+If custom matchers don't satisfy you, you can extend ConversionDescription and override `checkAndPerformConversion`. The only requirement is that your extended class has a non-null `liquid1`. Do note that liquid1 *can* be a `TrueMatcher` (TrueMatcher.INSTANCE) and do the handling in `checkAndPerformConversion`. If `checkAndPerformConversion` returns true, the mod will stop checking for other conversions.
 
 Here, you're basically listening to NeighborNotifyEvent in a raw form, with all the performance implications this has. The only difference is that it can benefit from liquid1 hashing and is evaluated at the same time as conversions.
 
