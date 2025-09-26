@@ -21,6 +21,8 @@ The configuration is located in the oldobsidian folder, which should contain .js
 ```
 The surrounding `[]` are optional and allow for multiple recipes to be declared in the same file.
 
+You can reload all conversions form json by running the command `/jsonedoldobsidian:conversion_reload`
+
 As you can see, it contains 4 arguments :
 - liquid1 : A [matcher](https://github.com/roidrole/JsonedOldObsidian/wiki#matchers) matching the liquid flowing on the block
 - dust : A [matcher](https://github.com/roidrole/JsonedOldObsidian/wiki#matchers) for the dust
@@ -31,6 +33,23 @@ As you can see, it contains 4 arguments :
 ## Matchers
 Matchers are data structure which can match to an IBlockState. Here is a list of types in order of evaluation :
 - CollectionMatcher : If the matcher is an array, it will match the blockstate if any matcher it contains matches (logical OR).
-- OreMatcher : If the matcher starts with `ore:`, an IBlockState will only match if its associated pickBlock has the oredict specified after `ore:`. Example : `ore:dustRedstone`.
 - StateMatcher : The most basic matcher. If the matcher is a valid block registry name, this matcher will return true if the blockState matches its block. It also supports setting metadata with `:meta`.
+- OreMatcher : If the matcher starts with `ore:`, an IBlockState will only match if its associated pickBlock has the oredict specified after `ore:`. Example : `ore:dustRedstone`.
 - RegExMatcher : Converts the IBlockState to its registryName, appends its meta as `:meta` and compares it to the provided regular expression.
+
+## Custom Matchers
+If you want to add custom matchers (loading them via JSON is not yet implemented), you'll have to implement IBlockStateMatcher
+
+### Using them
+To use custom matchers, you will need to register conversions manually (through GS/addon, at the moment). 
+You need to create a new ConversionDescription (empty builder) and set the 4 parameters in the class (liquid1, liquid2, dust and result), the first three are IBlockStateMatcher, the last one is an IBlockState.
+That created ConversionDescription can be registered with ConversionSet.add()
+
+Keep in mind that the mod implements hashing for liquid1 when the matcher is any non-regex vanilla matcher. If liquid1 is a custom matcher, it will be fully evaluated every NeighborNotifyEvent, and everything that implies for performance.
+
+## Even more control
+If custom matchers don't satisfy you, you can extend ConversionDescription and override `checkAndPerformConversion`. The only requirement is that your extended class has a non-null `liquid1`. Do note that you *can* have an always-matching liquid1 and do the handling in `checkAndPerformConversion`. If `checkAndPerformConversion` returns true, the mod will stop checking for other conversions.
+
+Here, you're basically listening to NeighborNotifyEvent in a raw form, with all the performance implications this has. The only difference is that it can benefit from liquid1 hashing and is evaluated at the same time as conversions.
+
+No, I won't make CraftTweaker integrations for all this functionality because events in CraftTweaker are a pain to work with.
