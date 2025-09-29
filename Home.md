@@ -52,8 +52,7 @@ If you want to add custom matchers (loading them via JSON is not yet implemented
 
 ### Using them
 To use custom matchers, you will need to register conversions manually (through GS/addon, at the moment). 
-You need to create a new ConversionDescription (empty builder) and set the 4 parameters in the class (liquid1, liquid2, dust and result), the first three are IBlockStateMatcher, the last one is an IBlockState.
-That created ConversionDescription can be registered with ConversionSet.add()
+You need to implement IConversion (or extend ConversionDescription). getLiquid1 is used for hashing, use TrueMatcher.INSTANCE to ignore, at a performance cost. The IConversion can be registered with ConversionSet.add()
 
 Keep in mind that the mod implements hashing for liquid1 when the matcher is any non-regex vanilla matcher. If liquid1 is a custom matcher, it will be fully evaluated every NeighborNotifyEvent, and everything that implies for performance.
 
