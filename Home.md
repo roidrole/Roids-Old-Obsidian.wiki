@@ -4,6 +4,11 @@ Jsoned Old Obsidian is a mod that adds custom conversions when a fluid flows ont
 
 
 ## Configuration
+There are three ways to configure the conversions: 
+- JSON (explained here)
+- [CraftTweaker API](#crafttweaker-api)
+- [Native API/GroovyScript](#native-api)
+
 The configuration is located in the oldobsidian folder, which should contain .json files detailing the recipes. These files should look like this :
 
 ```json
@@ -47,20 +52,40 @@ Whenever a block update occurs (NeighborNotifyEvent), the mod will try to find a
 
 Whenever the mod finds a match, it gets the related Conversions, it iterates through `event.notifiedSides` to find a match for `dust`, then through all 6 orientations to find a match for `liquid2`. Whenever these three are matched, the mod changes the blockstate at the dust's blockPos for `result`
 
-## Custom Matchers
+## Native API
+### Custom Matchers
 If you want to add custom matchers (loading them via JSON is not yet implemented, use GroovyScript), you'll have to implement IBlockStateMatcher
 
-### Using them
-To use custom matchers, you will need to register conversions manually (through GS/addon, at the moment). 
-You need to implement IConversion (or extend ConversionDescription). getLiquid1 is used for hashing, use TrueMatcher.INSTANCE to ignore, at a performance cost. The IConversion can be registered with `ConversionParser.add()`
+To use it, create a new ConversionDescription and call `ConversionParser.add` with it as argument
 
 Keep in mind that the mod implements hashing for liquid1 when the matcher is any non-regex vanilla matcher. If liquid1 is a custom matcher, it will be fully evaluated every NeighborNotifyEvent, and everything that implies for performance.
 
-## Even more control
+### Custom Conversion behavior
 If custom matchers don't satisfy you, you can implement IConversion. Do note that liquid1 *can* be a `TrueMatcher` (TrueMatcher.INSTANCE) and do the handling in `checkAndPerformConversion`. If `checkAndPerformConversion` returns true, the mod will stop checking for other conversions.
 
-Here, you're basically listening to NeighborNotifyEvent in a raw form, with all the performance implications this has. The only difference is that it can benefit from liquid1 hashing and is evaluated at the same time as conversions.
+Here, you're basically listening to NeighborNotifyEvent, with all the performance implications this has. The only difference is that it can benefit from liquid1 hashing (if liquid1 is an OreDictMatcher, BlockMatcher or StateMatcher).
 
 You can register your custom conversion with ConversionSet.add(IConversion) or ConversionSet.addAll(Collection\<IConversion\>)
 
-No, I won't make CraftTweaker integrations for all this functionality because events in CraftTweaker are a pain to work with.
+## CraftTweaker API
+If you're using CraftTweaker, since using native method access can be a pain, the following ZenClasses and ZenMethods are registered:
+
+
+The core of the API is `mods.oldobsidian.OldObsidian`. This is where you can register your conversions.
+
+| Method        | Arguments                                                                                   | Description                                                                                    |
+|---------------|---------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| addConversion | fluid1 as StateMatcher, dust as StateMatcher, fluid2 as StateMatcher, output as IBlockState | Registeres a conversion. Functionally equivalent to the JSON API, but might be more convenient |
+
+`StateMatcher` is a custom class of path `mods.oldobsidian.StateMatcher`. You can get them by calling `StateMatcher.from` with any of the following argument types:
+
+| Type                          | Description                                                                                          |
+|-------------------------------|------------------------------------------------------------------------------------------------------|
+| IBlockDefinition              | Matches any block with this definition                                                               |
+| StateMatcher[]                | Matches a BlockState matching ANY of these matchers                                                  |
+| IOreDictEntry                 | Performs an oredict check on the picked block                                                        |
+| String                        | Will stringyfy the blockstate in domain:namespace:meta format and pass it through the supplied RegEx |
+| IBlockState                   | Will match only this blockstate                                                                      |
+| function(IBlockState) as bool | Executes the supplied function                                                                       |
+
+If you need access to the TrueMatcher (matcher that matches anything), you can get it from `StateMatcher.getTrueMatcher()`
