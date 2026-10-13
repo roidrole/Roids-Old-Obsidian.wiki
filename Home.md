@@ -70,7 +70,7 @@ You can register your custom conversion with ConversionSet.add(IConversion) or C
 ## CraftTweaker API
 If you're using CraftTweaker, since using native method access can be a pain, the following ZenClasses and ZenMethods are registered.
 
-Note that if you have ZenUtils, everything can be reloaded safely. The JSON conversions will also be reloaded on callin `/ct reload`.
+Note that if you have ZenUtils, everything can be reloaded safely. The JSON conversions will also be reloaded on calling `/ct reload`.
 
 
 The core of the API is `mods.oldobsidian.OldObsidian`. This is where you can register your conversions.
