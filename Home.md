@@ -88,6 +88,7 @@ The core of the API is `mods.oldobsidian.OldObsidian`. This is where you can reg
 | IOreDictEntry                 | Performs an oredict check on the picked block                                                        |
 | String                        | Will stringyfy the blockstate in domain:namespace:meta format and pass it through the supplied RegEx |
 | IBlockState                   | Will match only this blockstate                                                                      |
-| function(IBlockState) as bool | Executes the supplied function                                                                       |
+
+If you want to register a more complex matcher, you can call `StateMatcher.fromFunction(function(state as IBlockState) as bool)`
 
 If you need access to the TrueMatcher (matcher that matches anything), you can get it from `StateMatcher.getTrueMatcher()`
