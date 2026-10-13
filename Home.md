@@ -75,8 +75,8 @@ Note that if you have ZenUtils, everything can be reloaded safely. The JSON conv
 
 The core of the API is `mods.oldobsidian.OldObsidian`. This is where you can register your conversions.
 
-| Method        | Arguments                                                                                   | Description                                                                                    |
-|---------------|---------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------|
+| Method        | Arguments                                                                                   | Description                                                                                   |
+|---------------|---------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
 | addConversion | fluid1 as StateMatcher, dust as StateMatcher, fluid2 as StateMatcher, output as IBlockState | Registers a conversion. Functionally equivalent to the JSON API, but might be more convenient |
 
 `StateMatcher` is a custom class of path `mods.oldobsidian.StateMatcher`. You can get them by calling `StateMatcher.from` with any of the following argument types:
